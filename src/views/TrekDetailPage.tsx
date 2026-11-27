@@ -194,6 +194,11 @@ function DayBlock({ day }: { day: DayItinerary }) {
           style={{ borderColor: "#E8E8E8", backgroundColor: "#FAFAFA" }}
         >
           <div className="flex flex-wrap gap-2 font-body text-[11px]">
+            {day.difficulty && day.difficulty !== "As per day plan" ? (
+              <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
+                {day.difficulty}
+              </span>
+            ) : null}
             {day.campsite && day.campsite !== "As per itinerary" ? (
               <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
                 {day.campsite}
