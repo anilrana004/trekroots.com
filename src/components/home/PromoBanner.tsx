@@ -1,20 +1,21 @@
 "use client";
 
 import Link from "next/link";
+import { Snowflake } from "lucide-react";
 import { CloudinaryImage } from "@/components/CloudinaryImage";
+import { Snowfall } from "@/components/home/Snowfall";
 import { getTrekCoverImage } from "@/data";
 
 /**
- * Mid-page banner: full-bleed image with the copy held to the left, matching
- * the hero's alignment so the page reads as one column of text.
+ * Mid-page winter promo — full-bleed trail image with live snow and a clear CTA.
  */
 export function PromoBanner() {
   return (
     <section data-ocid="promo.section" className="relative overflow-hidden">
       <div className="relative h-[320px] md:h-[380px]">
         <CloudinaryImage
-          src={getTrekCoverImage("kuari-pass")}
-          alt="Trail winding through the forest on the Kuari Pass trek"
+          src={getTrekCoverImage("kedarkantha")}
+          alt="Snow-covered summit trail on the Kedarkantha winter trek"
           width={1920}
           height={760}
           sizes="100vw"
@@ -27,31 +28,42 @@ export function PromoBanner() {
             quality: "auto:good",
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/40 to-black/10" />
+        <div
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(90deg, rgba(8,22,36,0.82) 0%, rgba(12,32,48,0.55) 48%, rgba(20,40,60,0.25) 100%)",
+          }}
+        />
+        <Snowfall density={1.1} opacity={0.85} zIndex={2} />
 
-        <div className="relative h-full flex items-center">
+        <div className="relative z-[3] h-full flex items-center">
           <div className="lux-container">
             <div className="max-w-xl">
+              <p className="font-body text-[11px] font-bold uppercase tracking-[0.14em] text-white/80 mb-2 inline-flex items-center gap-1.5">
+                <Snowflake size={12} strokeWidth={2.25} aria-hidden />
+                Winter highlight
+              </p>
               <p className="font-body text-sm font-bold text-white mb-2">
-                Kuari Pass Trek
+                Kedarkantha Trek
               </p>
               <h2
                 className="font-display text-2xl md:text-3xl lg:text-[34px] leading-tight mb-4"
                 style={{ color: "#FFC107" }}
               >
-                A six-day walk to the balcony of the Nanda Devi sanctuary
+                Summit a snow peak this winter — India&apos;s finest beginner climb
               </h2>
               <p className="font-body text-[13px] text-white/85 mb-6 max-w-md">
-                Oak and rhododendron forest, high meadows, and the Himalayan
-                giants lined up across the horizon at dawn.
+                Pine forests, white clearings, and a sunrise summit above the
+                clouds. Batches fill early once the first snow settles.
               </p>
               <Link
-                href="/treks/kuari-pass"
+                href="/treks/kedarkantha"
                 data-ocid="promo.cta"
                 className="no-retro inline-flex items-center px-5 py-2.5 font-body text-xs font-bold text-[#1A1A1A]"
                 style={{ backgroundColor: "#FFC107" }}
               >
-                Explore The Kuari Pass Trek
+                Explore Kedarkantha Winter Trek
               </Link>
             </div>
           </div>

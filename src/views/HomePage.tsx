@@ -1,7 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, ChevronRight, Volume2, VolumeX } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Snowflake,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
 import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CloudinaryImage } from "@/components/CloudinaryImage";
@@ -12,6 +18,7 @@ import { HomeFaq } from "@/components/home/HomeFaq";
 import { HomeJournal } from "@/components/home/HomeJournal";
 import { IntroVideoOverlay } from "@/components/home/IntroVideoOverlay";
 import { PromoBanner } from "@/components/home/PromoBanner";
+import { Snowfall } from "@/components/home/Snowfall";
 
 /** Flip to true when the fullscreen entry film should show again. */
 const SHOW_INTRO_VIDEO = false;
@@ -45,17 +52,6 @@ type CarouselItem = {
 const CAROUSEL_ITEMS: CarouselItem[] = [
   {
     id: 1,
-    slug: "/treks/valley-of-flowers",
-    name: "Valley of Flowers Trek",
-    category: "TREK",
-    duration: "6 Days",
-    altitude: "14,200 ft",
-    tagline:
-      "A monsoon meadow of 300+ Himalayan wildflower species — UNESCO World Heritage.",
-    video: r2VideoUrl("valley-of-flowers"),
-  },
-  {
-    id: 2,
     slug: "/treks/kedarkantha",
     name: "Kedarkantha Trek",
     category: "TREK",
@@ -66,7 +62,7 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
     video: r2VideoUrl("kedarkantha"),
   },
   {
-    id: 3,
+    id: 2,
     slug: "/treks/brahmatal",
     name: "Brahmatal Trek",
     category: "TREK",
@@ -77,7 +73,29 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
     image: getTrekCoverImage("brahmatal"),
   },
   {
+    id: 3,
+    slug: "/treks/dayara-bugyal",
+    name: "Dayara Bugyal Trek",
+    category: "TREK",
+    duration: "6 Days",
+    altitude: "12,100 ft",
+    tagline:
+      "Wide winter meadows under a snow-dusted skyline — perfect for first snow treks.",
+    image: getTrekCoverImage("dayara-bugyal"),
+  },
+  {
     id: 4,
+    slug: "/treks/valley-of-flowers",
+    name: "Valley of Flowers Trek",
+    category: "TREK",
+    duration: "6 Days",
+    altitude: "14,200 ft",
+    tagline:
+      "A monsoon meadow of 300+ Himalayan wildflower species — UNESCO World Heritage.",
+    video: r2VideoUrl("valley-of-flowers"),
+  },
+  {
+    id: 5,
     slug: "/yatra/char-dham",
     name: "Char Dham Yatra",
     category: "YATRA",
@@ -86,17 +104,6 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
     tagline:
       "Walk the four sacred shrines of Uttarakhand — a journey of a lifetime.",
     image: getYatraCoverImage("char-dham"),
-  },
-  {
-    id: 5,
-    slug: "/yatra/kedarnath",
-    name: "Kedarnath Yatra",
-    category: "YATRA",
-    duration: "4 Days",
-    altitude: "11,755 ft",
-    tagline:
-      "Lord Shiva's high abode — one of the 12 Jyotirlingas in the Himalayas.",
-    image: getYatraCoverImage("kedarnath"),
   },
 ];
 
@@ -242,8 +249,19 @@ function HeroCarousel() {
   return (
     <section
       data-ocid="carousel.section"
-      className="relative h-[min(78svh,640px)] min-h-[520px] md:h-[560px] overflow-hidden bg-[#0a0a0a]"
+      className="relative h-[min(78svh,640px)] min-h-[520px] md:h-[560px] overflow-hidden bg-[#061018]"
     >
+      {/* Cool winter wash over hero media */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-[2]"
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(120,170,210,0.18) 0%, rgba(8,20,36,0.15) 45%, rgba(4,12,22,0.55) 100%)",
+        }}
+      />
+      <Snowfall density={1.35} opacity={0.95} zIndex={6} />
+
       {CAROUSEL_ITEMS.map((slide, i) => {
         if (!shouldMountHeroSlide(i, current, CAROUSEL_ITEMS.length)) {
           return null;
@@ -302,7 +320,7 @@ function HeroCarousel() {
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  "linear-gradient(180deg, rgba(0,0,0,0.28) 0%, rgba(0,0,0,0.22) 40%, rgba(0,0,0,0.55) 100%)",
+                  "linear-gradient(180deg, rgba(20,40,60,0.35) 0%, rgba(8,18,28,0.28) 40%, rgba(4,10,18,0.62) 100%)",
               }}
             />
           </div>
@@ -318,7 +336,15 @@ function HeroCarousel() {
             transition={{ duration: 0.6, ease: "easeOut" }}
             className="mx-auto max-w-2xl text-center"
           >
-            <h1 className="font-display text-3xl md:text-4xl lg:text-[44px] leading-tight text-white mb-4">
+            <p
+              className="inline-flex items-center gap-1.5 font-body text-[10px] md:text-[11px] font-bold uppercase tracking-[0.16em] text-[#0B1C2C] px-3 py-1.5 mb-4"
+              style={{ backgroundColor: "rgba(255,255,255,0.88)" }}
+              data-ocid="carousel.winter_badge"
+            >
+              <Snowflake size={12} strokeWidth={2.25} aria-hidden />
+              Winter season open
+            </p>
+            <h1 className="font-display text-3xl md:text-4xl lg:text-[44px] leading-tight text-white mb-4 drop-shadow-[0_2px_12px_rgba(0,20,40,0.45)]">
               {item.name}
             </h1>
 
@@ -409,26 +435,47 @@ function NoticeStrip() {
   return (
     <div
       data-ocid="notice.strip"
-      className="py-2.5 border-b"
-      style={{ backgroundColor: "#FDF8E7", borderColor: "#F0E3B8" }}
+      className="relative overflow-hidden py-2.5 border-b"
+      style={{
+        background:
+          "linear-gradient(90deg, #E8F2FA 0%, #F4F8FC 45%, #EEF4FA 100%)",
+        borderColor: "#C9DCEB",
+      }}
     >
-      <div className="lux-container text-center">
-        <p className="font-body text-[11.5px] text-[#1A1A1A]">
-          Booking a trek for the first time? Start with our{" "}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-y-0 left-0 w-24 opacity-40"
+        style={{
+          background:
+            "radial-gradient(circle at 30% 50%, rgba(255,255,255,0.9), transparent 70%)",
+        }}
+      />
+      <div className="lux-container text-center relative">
+        <p className="font-body text-[11.5px] text-[#0F2433]">
+          <span className="font-semibold">Winter is here.</span> Snow batches
+          for{" "}
           <Link
-            href="/treks?difficulty=Easy"
-            data-ocid="notice.easy_treks"
+            href="/treks/kedarkantha"
+            data-ocid="notice.kedarkantha"
             className="no-retro font-semibold text-[#1A73E8] hover:underline"
           >
-            easy Himalayan treks
+            Kedarkantha
+          </Link>
+          ,{" "}
+          <Link
+            href="/treks/brahmatal"
+            data-ocid="notice.brahmatal"
+            className="no-retro font-semibold text-[#1A73E8] hover:underline"
+          >
+            Brahmatal
           </Link>{" "}
-          or read the{" "}
+          and more are filling fast — see all{" "}
           <Link
-            href="/blog"
-            data-ocid="notice.guides"
+            href="/treks?season=winter"
+            data-ocid="notice.winter_treks"
             className="no-retro font-semibold text-[#1A73E8] hover:underline"
           >
-            trekking guides
+            winter treks
           </Link>
           .
         </p>
@@ -445,7 +492,19 @@ export default function HomePage({
   journal?: HomeJournalData | null;
 }) {
   return (
-    <div className="bg-white">
+    <div
+      className="relative bg-[#F7FAFC]"
+      data-ocid="home.winter_theme"
+      style={{
+        backgroundImage:
+          "radial-gradient(ellipse 80% 40% at 50% -10%, rgba(186,214,236,0.45), transparent 60%)",
+      }}
+    >
+      {/* Soft page-wide snowfall (hero + promo carry denser flakes) */}
+      <div className="pointer-events-none fixed inset-0 z-[35]">
+        <Snowfall density={0.5} opacity={0.5} zIndex={1} />
+      </div>
+
       {SHOW_INTRO_VIDEO ? <IntroVideoOverlay /> : null}
       <HeroCarousel />
       <NoticeStrip />
