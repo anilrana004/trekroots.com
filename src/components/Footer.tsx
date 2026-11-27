@@ -136,7 +136,7 @@ export function Footer() {
           <div>
             <Link
               href="/"
-              className="inline-flex items-center mb-4"
+              className="inline-flex items-center mb-4 rounded-md overflow-hidden bg-black"
               data-ocid="footer.logo"
               aria-label="TrekRoots"
             >
