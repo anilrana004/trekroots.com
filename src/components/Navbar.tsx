@@ -484,7 +484,7 @@ export function Navbar() {
             <Link
               href="/"
               data-ocid="navbar.logo"
-              className="hidden lg:flex items-center min-w-0 shrink-0 rounded-md overflow-hidden bg-black"
+              className="hidden lg:flex items-center min-w-0 shrink-0 rounded-md overflow-hidden"
               aria-label="TrekRoots — Explore New Heights"
             >
               <Image
@@ -502,7 +502,7 @@ export function Navbar() {
           <Link
             href="/"
             data-ocid="navbar.logo.mobile"
-            className="lg:hidden flex items-center justify-center justify-self-center rounded-md overflow-hidden bg-black px-1"
+            className="lg:hidden flex items-center justify-center justify-self-center"
             aria-label="TrekRoots — Explore New Heights"
           >
             <Image

@@ -184,7 +184,7 @@ export function buildCldSrcSet(src: string, base: CldTransform): string {
 
 /** Named media registry — Cloudinary public IDs under this cloud. */
 export const MEDIA = {
-  logo: "1",
+  logo: "ChatGPT_Image_Jul_14_2026_07_18_09_PM",
   placeholder: "trekroots/brand/placeholder",
   home: {
     carouselValleyOfFlowers: "trekroots/home/carousel-valley-of-flowers",
@@ -204,7 +204,7 @@ export const MEDIA = {
 
 /** Direct delivery URL for the brand logo (uploaded asset). */
 export const LOGO_URL =
-  "https://res.cloudinary.com/cxqk8vbe/image/upload/v1795802399/1.jpg"
+  "https://res.cloudinary.com/cxqk8vbe/image/upload/v1789461417/ChatGPT_Image_Jul_14_2026_07_18_09_PM.png"
 
 /** Fallback remote images used until Cloudinary uploads exist. */
 export const MEDIA_FALLBACKS: Record<string, string> = {
