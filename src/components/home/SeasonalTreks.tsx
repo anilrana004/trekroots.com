@@ -5,7 +5,13 @@ import { ChevronLeft, ChevronRight, Heart } from "lucide-react";
 import { useCallback, useRef, useState } from "react";
 import { CloudinaryImage } from "@/components/CloudinaryImage";
 import { SectionHead } from "@/components/home/SectionHead";
-import { getTrekCoverImage, hasTrekGallery, treksForMonth } from "@/data";
+import {
+  getAllTreks,
+  getTrekCoverImage,
+  hasTrekGallery,
+  matchesSeason,
+  treksForMonth,
+} from "@/data";
 import { formatINR } from "@/lib/price";
 
 const MONTHS = [
@@ -29,16 +35,36 @@ function seasonWindow(): string {
   return `${MONTHS[now]}-${MONTHS[(now + 1) % 12]}`;
 }
 
-export function SeasonalTreks() {
+type SeasonalTreksProps = {
+  /** When set, only treks matching this season facet (e.g. "winter"). */
+  season?: string;
+  /** Optional state filter (e.g. "Uttarakhand"). */
+  state?: string;
+  title?: string;
+  aside?: string;
+  limit?: number;
+};
+
+export function SeasonalTreks({
+  season,
+  state,
+  title,
+  aside,
+  limit = 5,
+}: SeasonalTreksProps = {}) {
   const month = new Date().getMonth() + 1;
   // Treks we have shot ourselves lead the row; the rest only carry a stock
   // fallback image, which reads badly next to real trail photography.
-  const picks = treksForMonth(month, 12)
+  const base = season
+    ? getAllTreks().filter((trek) => matchesSeason(trek, season))
+    : treksForMonth(month, 12);
+  const picks = base
+    .filter((trek) => (state ? trek.state === state : true))
     .sort(
       (a, b) =>
         Number(hasTrekGallery(b.slug)) - Number(hasTrekGallery(a.slug)),
     )
-    .slice(0, 5);
+    .slice(0, limit);
   const railRef = useRef<HTMLDivElement>(null);
   const [saved, setSaved] = useState<Record<string, boolean>>({});
 
@@ -57,13 +83,17 @@ export function SeasonalTreks() {
     <section data-ocid="seasonal.section" className="py-12 md:py-16 bg-white">
       <div className="lux-container">
         <SectionHead
-          title={`Top ${picks.length} Treks for ${seasonWindow()}`}
+          title={
+            title ?? `Top ${picks.length} Treks for ${seasonWindow()}`
+          }
           aside={
-            <>
-              These are the trails at their best right now — the season our trek
-              leaders would pick themselves. Book early; the batches on these
-              dates fill first.
-            </>
+            aside ?? (
+              <>
+                These are the trails at their best right now — the season our trek
+                leaders would pick themselves. Book early; the batches on these
+                dates fill first.
+              </>
+            )
           }
           className="mb-8 md:mb-10"
         />

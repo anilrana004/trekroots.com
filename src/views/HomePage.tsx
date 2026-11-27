@@ -49,7 +49,13 @@ type CarouselItem = {
   video?: string;
 };
 
-const CAROUSEL_ITEMS: CarouselItem[] = [
+/**
+ * Live home carousel — Uttarakhand winter treks only.
+ * Flip HOME_WINTER_ONLY off (and merge ARCHIVE) when you want the full mix again.
+ */
+const HOME_WINTER_ONLY = true;
+
+const CAROUSEL_WINTER_UTTARAKHAND: CarouselItem[] = [
   {
     id: 1,
     slug: "/treks/kedarkantha",
@@ -85,6 +91,43 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
   },
   {
     id: 4,
+    slug: "/treks/nag-tibba",
+    name: "Nag Tibba Trek",
+    category: "TREK",
+    duration: "2 Days",
+    altitude: "9,915 ft",
+    tagline:
+      "A short Uttarakhand winter summit near Mussoorie — snow trails without a long expedition.",
+    image: getTrekCoverImage("nag-tibba"),
+  },
+  {
+    id: 5,
+    slug: "/treks/chopta-tungnath",
+    name: "Chopta Tungnath Trek",
+    category: "TREK",
+    duration: "3 Days",
+    altitude: "12,073 ft",
+    tagline:
+      "Snow walk to Tungnath — the highest Shiva temple, with Chandrashila views above the clouds.",
+    image: getTrekCoverImage("chopta-tungnath"),
+  },
+  {
+    id: 6,
+    slug: "/treks/kuari-pass",
+    name: "Kuari Pass Trek",
+    category: "TREK",
+    duration: "6 Days",
+    altitude: "12,763 ft",
+    tagline:
+      "Lord Curzon’s winter balcony — ridge walks facing Nanda Devi and the Garhwal giants.",
+    image: getTrekCoverImage("kuari-pass"),
+  },
+];
+
+/** Kept in code for later seasons — not shown while HOME_WINTER_ONLY is on. */
+const CAROUSEL_ARCHIVE: CarouselItem[] = [
+  {
+    id: 101,
     slug: "/treks/valley-of-flowers",
     name: "Valley of Flowers Trek",
     category: "TREK",
@@ -95,7 +138,18 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
     video: r2VideoUrl("valley-of-flowers"),
   },
   {
-    id: 5,
+    id: 102,
+    slug: "/treks/phulara-ridge",
+    name: "Phulara Ridge Trek",
+    category: "TREK",
+    duration: "6 Days",
+    altitude: "12,200 ft",
+    tagline:
+      "High ridge walks above the forests of Uttarkashi — best outside deep winter.",
+    image: getTrekCoverImage("phulara-ridge"),
+  },
+  {
+    id: 103,
     slug: "/yatra/char-dham",
     name: "Char Dham Yatra",
     category: "YATRA",
@@ -105,7 +159,25 @@ const CAROUSEL_ITEMS: CarouselItem[] = [
       "Walk the four sacred shrines of Uttarakhand — a journey of a lifetime.",
     image: getYatraCoverImage("char-dham"),
   },
+  {
+    id: 104,
+    slug: "/yatra/kedarnath",
+    name: "Kedarnath Yatra",
+    category: "YATRA",
+    duration: "4 Days",
+    altitude: "11,755 ft",
+    tagline:
+      "Lord Shiva's high abode — one of the 12 Jyotirlingas in the Himalayas.",
+    image: getYatraCoverImage("kedarnath"),
+  },
 ];
+
+const CAROUSEL_ITEMS: CarouselItem[] = HOME_WINTER_ONLY
+  ? CAROUSEL_WINTER_UTTARAKHAND
+  : [...CAROUSEL_WINTER_UTTARAKHAND, ...CAROUSEL_ARCHIVE];
+
+/** Sacred yatras block stays in code; off while home is winter-trek focused. */
+const SHOW_SACRED_YATRAS = !HOME_WINTER_ONLY;
 
 // ─── Hero ─────────────────────────────────────────────────────────────────────
 
@@ -511,12 +583,25 @@ export default function HomePage({
       <SafetyFeature />
       <TrekkerStories />
       {journal ? <HomeJournal data={journal} /> : null}
-      <SeasonalTreks />
+      <SeasonalTreks
+        season={HOME_WINTER_ONLY ? "winter" : undefined}
+        state={HOME_WINTER_ONLY ? "Uttarakhand" : undefined}
+        title={
+          HOME_WINTER_ONLY
+            ? "Top winter treks in Uttarakhand"
+            : undefined
+        }
+        aside={
+          HOME_WINTER_ONLY
+            ? "Snow trails, frozen lakes, and summit mornings — the Uttarakhand winter batch our trek leaders book first."
+            : undefined
+        }
+      />
       <HomeFaq />
       <Reasons />
       <PromoBanner />
       <GoogleRating />
-      <SacredYatras />
+      {SHOW_SACRED_YATRAS ? <SacredYatras /> : null}
       <AdvantageGrid />
       <TrustedBy />
       <TreksByCategory />
