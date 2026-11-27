@@ -5,15 +5,13 @@ import {
   getTrekBySlug,
   getTrekHeroImages,
   getTrekFacts,
+  whatsappLink,
 } from "@/data";
 import { TrekCard } from "@/components/TrekCard";
 import { AdvantageGrid } from "@/components/home/AdvantageGrid";
 import { TreksByCategory } from "@/components/home/TreksByCategory";
 import { DetailFeePanel } from "@/components/detail/DetailFeePanel";
-import {
-  DetailFactsGrid,
-  DetailSectionHeading,
-} from "@/components/detail/DetailFactsGrid";
+import { DetailFactsGrid } from "@/components/detail/DetailFactsGrid";
 import { DetailGallery } from "@/components/detail/DetailGallery";
 import { CloudinaryImage } from "@/components/CloudinaryImage";
 import { DetailHero } from "@/components/detail/DetailHero";
@@ -154,35 +152,65 @@ const TABS = [
   { id: "faqs", label: "FAQs" },
 ];
 
-function DayBlock({ day }: { day: DayItinerary }) {
-  const [open, setOpen] = useState(false);
+function DayBlock({
+  day,
+  defaultOpen = false,
+}: {
+  day: DayItinerary;
+  defaultOpen?: boolean;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  const meta: { label: string; value: string }[] = [];
+  if (day.difficulty && day.difficulty !== "As per day plan") {
+    meta.push({ label: "Time / Distance", value: day.difficulty });
+  }
+  if (day.campsite && day.campsite !== "As per itinerary") {
+    meta.push({ label: "Stay", value: day.campsite });
+  }
+  if (day.mealsIncluded && day.mealsIncluded !== "As per itinerary") {
+    meta.push({ label: "Meals", value: day.mealsIncluded });
+  }
+  if (Number(day.startAltitudeM) > 0 || Number(day.endAltitudeM) > 0) {
+    meta.push({
+      label: "Altitude",
+      value: `${Number(day.startAltitudeM)}m → ${Number(day.endAltitudeM)}m`,
+    });
+  }
+  if (day.landmarks?.[0]) {
+    meta.push({ label: "Highlight", value: day.landmarks[0] });
+  }
+
   return (
-    <div className="border" style={{ borderColor: "#E8E8E8" }}>
+    <div
+      className="border overflow-hidden"
+      style={{ borderColor: open ? "#FFC107" : "#E8E8E8" }}
+    >
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
-        className="no-retro w-full flex items-center justify-between px-4 py-3.5 text-left hover:bg-[#FAFAFA] transition-colors"
+        className="no-retro w-full flex items-center justify-between px-4 py-4 text-left hover:bg-[#FAFAFA] transition-colors"
         data-ocid={`trek.itinerary.day.${Number(day.day)}`}
+        aria-expanded={open}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3.5 min-w-0">
           <span
-            className="shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-sm font-bold font-mono text-[#1A1A1A]"
+            className="shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-sm font-bold font-mono text-[#1A1A1A]"
             style={{ backgroundColor: "#FFC107" }}
           >
             {Number(day.day)}
           </span>
           <div className="min-w-0">
-            <p className="font-body text-sm font-semibold text-[#1A1A1A] leading-snug truncate">
-              {day.title}
+            <p className="font-body text-[11px] font-bold uppercase tracking-[0.08em] text-[#888888] mb-0.5">
+              Day {Number(day.day)}
+              {Number(day.distanceKm) > 0 ? ` · ${day.distanceKm} km` : ""}
             </p>
-            <p className="font-body text-[11.5px] text-muted-foreground">
-              {day.route}
-              {Number(day.distanceKm) > 0 ? ` · ${day.distanceKm} km` : null}
+            <p className="font-body text-sm md:text-[15px] font-semibold text-[#1A1A1A] leading-snug">
+              {day.title}
             </p>
           </div>
         </div>
         <span
-          className={`text-muted-foreground transition-transform ${open ? "rotate-180" : ""}`}
+          className={`shrink-0 ml-3 text-[#1A1A1A] transition-transform ${open ? "rotate-180" : ""}`}
           aria-hidden
         >
           ▾
@@ -190,44 +218,64 @@ function DayBlock({ day }: { day: DayItinerary }) {
       </button>
       {open ? (
         <div
-          className="px-4 py-4 border-t space-y-3"
-          style={{ borderColor: "#E8E8E8", backgroundColor: "#FAFAFA" }}
+          className="px-4 pb-5 pt-1 border-t space-y-4"
+          style={{ borderColor: "#F0F0F0", backgroundColor: "#FAFAFA" }}
         >
-          <div className="flex flex-wrap gap-2 font-body text-[11px]">
-            {day.difficulty && day.difficulty !== "As per day plan" ? (
-              <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
-                {day.difficulty}
-              </span>
-            ) : null}
-            {day.campsite && day.campsite !== "As per itinerary" ? (
-              <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
-                {day.campsite}
-              </span>
-            ) : null}
-            {day.mealsIncluded && day.mealsIncluded !== "As per itinerary" ? (
-              <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
-                {day.mealsIncluded}
-              </span>
-            ) : null}
-            {Number(day.startAltitudeM) > 0 || Number(day.endAltitudeM) > 0 ? (
-              <span className="px-2 py-0.5 bg-white border" style={{ borderColor: "#E8E8E8" }}>
-                {Number(day.startAltitudeM)}m → {Number(day.endAltitudeM)}m
-              </span>
-            ) : null}
-          </div>
-          <p className="font-body text-[13px] text-[#555555] leading-relaxed">
+          {meta.length > 0 ? (
+            <dl className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-3">
+              {meta.map((row) => (
+                <div key={row.label} className="min-w-0">
+                  <dt className="font-body text-[10px] font-bold uppercase tracking-[0.1em] text-[#888888]">
+                    {row.label}
+                  </dt>
+                  <dd className="font-body text-[13px] font-semibold text-[#1A1A1A] leading-snug mt-0.5">
+                    {row.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+          <p className="font-body text-[13.5px] text-[#555555] leading-relaxed">
             {day.description}
           </p>
-          {day.landmarks?.length ? (
-            <ul className="space-y-1">
-              {day.landmarks.map((l) => (
-                <li key={l} className="font-body text-[12px] text-[#1A1A1A]">
-                  · {l}
+          {day.landmarks && day.landmarks.length > 1 ? (
+            <ul className="space-y-1.5 pt-1">
+              {day.landmarks.slice(1).map((l) => (
+                <li
+                  key={l}
+                  className="font-body text-[12.5px] text-[#1A1A1A] flex gap-2"
+                >
+                  <span style={{ color: "#FFC107" }}>●</span>
+                  <span>{l}</span>
                 </li>
               ))}
             </ul>
           ) : null}
         </div>
+      ) : null}
+    </div>
+  );
+}
+
+function OverviewExpand({ text }: { text: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const long = text.length > 520;
+  const shown = !long || expanded ? text : `${text.slice(0, 520).trim()}…`;
+
+  return (
+    <div>
+      <p className="font-body text-[14.5px] md:text-[15px] text-[#555555] leading-[1.75]">
+        {shown}
+      </p>
+      {long ? (
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="no-retro mt-3 font-body text-[12.5px] font-bold uppercase tracking-[0.08em] text-[#1A1A1A] underline underline-offset-4 decoration-[#FFC107] decoration-2"
+          data-ocid="trek.overview_toggle"
+        >
+          {expanded ? "Read less" : "Read more"}
+        </button>
       ) : null}
     </div>
   );
@@ -485,14 +533,14 @@ export default function TrekDetailPage({
       </div>
       <DetailHero
         images={heroImages}
-        title={`${trek.name} — ${trek.region}`}
-        tagline={trek.tagline ?? trek.description.slice(0, 120)}
+        title={trek.name}
+        tagline={trek.tagline ?? trek.description.slice(0, 140)}
         primaryHref={`/booking/${trek.id}`}
         primaryLabel="View Trek Dates"
         primaryOcid="trek.hero_book"
-        secondaryLabel="Download Itinerary"
+        secondaryLabel="See Itinerary"
         secondaryOcid="trek.hero_itinerary"
-        onSecondary={() => window.print()}
+        onSecondary={() => scrollTo("itinerary")}
       />
 
       <DetailFactsGrid facts={getTrekFacts(trek)} icons={TREK_FACT_ICONS} ocid="trek.facts" />
@@ -522,36 +570,108 @@ export default function TrekDetailPage({
         ocidPrefix="trek"
       />
 
+      {/* Indiahikes-style advisor strip */}
+      <div
+        className="border-b"
+        style={{ backgroundColor: "#FFF8E1", borderColor: "#F0E0A0" }}
+        data-ocid="trek.advisor_strip"
+      >
+        <div className="lux-container py-3.5 md:py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <p className="font-display text-sm md:text-base font-bold text-[#1A1A1A]">
+              Need help planning this trek?
+            </p>
+            <p className="font-body text-[12.5px] text-[#555555] mt-0.5">
+              Talk to a trek advisor — we&apos;ll help you pick the right batch
+              and prep for the trail.
+            </p>
+          </div>
+          <a
+            href={whatsappLink(
+              `Hi TrekRoots, I need help planning the ${trek.name}.`,
+            )}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="no-retro inline-flex items-center justify-center px-5 py-2.5 font-body text-xs font-bold uppercase tracking-wide text-[#1A1A1A] shrink-0"
+            style={{ backgroundColor: "#FFC107" }}
+            data-ocid="trek.advisor_whatsapp"
+          >
+            Talk to a trek advisor
+          </a>
+        </div>
+      </div>
+
       <div className="lux-container py-8 md:py-10">
         <div className="flex gap-8 lg:gap-10 items-start">
-          <div className="flex-1 min-w-0 space-y-12 md:space-y-14">
+          <div className="flex-1 min-w-0 space-y-14 md:space-y-16">
             {/* Overview + Highlights */}
             <section id="section-overview" className="scroll-mt-36">
-              <DetailSectionHeading
-                title="Highlights"
-                aside={
-                  trek.highlights.length > 0 ? (
-                    <ul className="space-y-1.5 font-body text-[13px] text-[#555555]">
-                      {trek.highlights.slice(0, 5).map((h) => (
-                        <li key={h} className="flex gap-2">
-                          <span style={{ color: "#FFC107" }}>●</span>
-                          <span>{h}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null
-                }
-              />
-
-              <h3 className="font-display text-lg font-bold text-[#1A1A1A] mb-3">
-                Why choose the {trek.name}
-              </h3>
-              <p className="font-body text-[14px] text-[#555555] leading-relaxed mb-5">
-                {trek.description}
+              <h2 className="font-serif italic text-2xl md:text-[30px] text-[#1A1A1A] mb-2">
+                Highlights
+              </h2>
+              <p className="font-body text-[13px] text-[#666666] mb-6 max-w-2xl">
+                What makes this trail special — the moments you&apos;ll remember
+                long after the summit.
               </p>
 
+              {trek.highlights.length > 0 ? (
+                <div
+                  className="grid sm:grid-cols-2 gap-3 md:gap-4 mb-10"
+                  data-ocid="trek.highlight_cards"
+                >
+                  {trek.highlights.slice(0, 4).map((h, i) => {
+                    const img =
+                      heroImages[i % Math.max(heroImages.length, 1)] ||
+                      trek.imageUrl;
+                    return (
+                      <div
+                        key={h}
+                        className="relative overflow-hidden min-h-[160px] md:min-h-[190px] group"
+                      >
+                        {img ? (
+                          <CloudinaryImage
+                            src={img}
+                            alt={h}
+                            width={640}
+                            height={400}
+                            sizes="(max-width: 640px) 100vw, 40vw"
+                            className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                            transform={{
+                              width: 640,
+                              height: 400,
+                              crop: "fill",
+                              gravity: "auto",
+                              quality: "auto:eco",
+                              format: "auto",
+                            }}
+                          />
+                        ) : (
+                          <div
+                            className="absolute inset-0"
+                            style={{ backgroundColor: "#E8E8E8" }}
+                          />
+                        )}
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" />
+                        <p className="absolute bottom-0 left-0 right-0 p-4 font-body text-[13px] md:text-sm font-semibold text-white leading-snug">
+                          {h}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              <h3 className="font-display text-xl md:text-2xl font-bold text-[#1A1A1A] mb-1">
+                Why choose the {trek.name}
+              </h3>
+              <p className="font-body text-[12.5px] text-[#888888] mb-4">
+                {trek.region} · {trek.difficulty} ·{" "}
+                {Number(trek.maxAltitudeFt).toLocaleString("en-IN")} ft
+              </p>
+              <OverviewExpand text={trek.description} />
+
               <div
-                className="relative overflow-hidden mb-5"
+                className="relative overflow-hidden mt-8 mb-8"
                 data-ocid="trek.why_we_love"
               >
                 {heroImages[0] ? (
@@ -561,7 +681,7 @@ export default function TrekDetailPage({
                     width={1200}
                     height={560}
                     sizes="(max-width: 1024px) 100vw, 70vw"
-                    className="w-full h-[220px] md:h-[280px] object-cover"
+                    className="w-full h-[240px] md:h-[320px] object-cover"
                     transform={{
                       width: 1200,
                       height: 560,
@@ -572,41 +692,98 @@ export default function TrekDetailPage({
                     }}
                   />
                 ) : null}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
-                <p className="absolute bottom-4 left-4 right-4 font-display text-sm md:text-base font-bold uppercase tracking-[0.12em] text-white">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+                <p className="absolute bottom-5 left-5 right-5 font-display text-base md:text-lg font-bold uppercase tracking-[0.1em] text-white">
                   Why we love {trek.name.replace(/ trek$/i, "")}
                 </p>
               </div>
 
+              {trek.highlights.length > 0 ? (
+                <div className="mb-8" data-ocid="trek.things_we_love">
+                  <h3 className="font-display text-lg md:text-xl font-bold text-[#1A1A1A] mb-4">
+                    {Math.min(trek.highlights.length, 5)} things we love about
+                    this trek
+                  </h3>
+                  <ol className="space-y-4">
+                    {trek.highlights.slice(0, 5).map((h, i) => (
+                      <li key={h} className="flex gap-3.5">
+                        <span
+                          className="shrink-0 w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-bold text-[#1A1A1A]"
+                          style={{ backgroundColor: "#FFE082" }}
+                        >
+                          {i + 1}
+                        </span>
+                        <div>
+                          <p className="font-body text-[14px] font-semibold text-[#1A1A1A] leading-snug">
+                            {h}
+                          </p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              ) : null}
+
               <div
-                className="px-4 py-4 font-body text-[13px] text-[#1A1A1A] leading-relaxed"
-                style={{ backgroundColor: "#FDF8E7" }}
+                className="grid grid-cols-1 sm:grid-cols-3 gap-px border"
+                style={{
+                  backgroundColor: "#E8E8E8",
+                  borderColor: "#E8E8E8",
+                }}
+                data-ocid="trek.quick_facts_bar"
               >
-                Best season: <strong>{trek.bestSeason}</strong> · Max altitude{" "}
-                <strong>
-                  {Number(trek.maxAltitudeFt).toLocaleString("en-IN")} ft
-                </strong>{" "}
-                · Difficulty <strong>{trek.difficulty}</strong>
+                {[
+                  { label: "Best season", value: trek.bestSeason },
+                  {
+                    label: "Max altitude",
+                    value: `${Number(trek.maxAltitudeFt).toLocaleString("en-IN")} ft`,
+                  },
+                  { label: "Difficulty", value: trek.difficulty },
+                ].map((fact) => (
+                  <div
+                    key={fact.label}
+                    className="bg-[#FDF8E7] px-4 py-3.5"
+                  >
+                    <p className="font-body text-[10px] font-bold uppercase tracking-[0.1em] text-[#888888]">
+                      {fact.label}
+                    </p>
+                    <p className="font-body text-[13px] font-semibold text-[#1A1A1A] mt-0.5">
+                      {fact.value}
+                    </p>
+                  </div>
+                ))}
               </div>
             </section>
 
             {/* Itinerary */}
             <section id="section-itinerary" className="scroll-mt-36">
-              <h2 className="font-serif italic text-2xl md:text-[28px] text-[#1A1A1A] mb-5">
-                Itinerary
+              <h2 className="font-serif italic text-2xl md:text-[30px] text-[#1A1A1A] mb-2">
+                Day-by-day itinerary
               </h2>
-              <div className="space-y-2">
-                {trek.itinerary.map((day) => (
-                  <DayBlock key={day.day} day={day} />
+              <p className="font-body text-[13px] text-[#666666] mb-6 max-w-2xl">
+                A clear plan for travel, trails, campsites, and the summit day —
+                so you know exactly what each day feels like.
+              </p>
+              <div className="space-y-2.5">
+                {trek.itinerary.map((day, idx) => (
+                  <DayBlock
+                    key={day.day}
+                    day={day}
+                    defaultOpen={idx === 0}
+                  />
                 ))}
               </div>
             </section>
 
             {/* Inclusions */}
             <section id="section-inclusions" className="scroll-mt-36">
-              <h2 className="font-serif italic text-2xl md:text-[28px] text-[#1A1A1A] mb-5">
-                Inclusions &amp; Exclusions
+              <h2 className="font-serif italic text-2xl md:text-[30px] text-[#1A1A1A] mb-2">
+                Inclusions &amp; exclusions
               </h2>
+              <p className="font-body text-[13px] text-[#666666] mb-5 max-w-2xl">
+                Know clearly what is covered in your trek fee — and what you
+                arrange on your own.
+              </p>
               <div className="flex gap-2 mb-4">
                 <button
                   type="button"
@@ -677,9 +854,13 @@ export default function TrekDetailPage({
 
             {/* FAQs */}
             <section id="section-faqs" className="scroll-mt-36">
-              <h2 className="font-serif italic text-2xl md:text-[28px] text-[#1A1A1A] mb-5">
-                Frequently Asked Questions
+              <h2 className="font-serif italic text-2xl md:text-[30px] text-[#1A1A1A] mb-2">
+                Frequently asked questions
               </h2>
+              <p className="font-body text-[13px] text-[#666666] mb-5 max-w-2xl">
+                Common questions about fitness, weather, gear, and how this trek
+                works day to day.
+              </p>
               <div className="space-y-2.5">
                 {faqs.map((faq, i) => (
                   <FaqRow key={faq.q} faq={faq} index={i} />

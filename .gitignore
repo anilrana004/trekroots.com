@@ -17,3 +17,4 @@ tools/secure_travels_raw.json
 tools/__pycache__/
 
 tsconfig.tsbuildinfo
+.vercel
